@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Dog's Age Calculator</title>
+<style>
+:root { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+body { display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; background:#f7f7fb; color:#111; }
+.card { background:white; padding:1.25rem; border-radius:12px; box-shadow:0 6px 18px rgba(17,17,17,0.06); width:320px; }
+h1 { font-size:1.25rem; margin:0 0 0.75rem 0; }
+label { display:block; font-size:0.9rem; margin-bottom:0.25rem; }
+input[type="number"] { width:100%; padding:0.5rem; font-size:1rem; border-radius:8px; border:1px solid #e5e7eb; box-sizing:border-box; }
+.controls { display:flex; gap:0.5rem; margin-top:0.75rem; }
+button { flex:1; padding:0.55rem; border-radius:8px; font-weight:600; cursor:pointer; border:none; }
+button[type="submit"] { background:#2563eb; color:white; }
+button[type="button"] { background:#eef2ff; color:#111; }
+#result { margin-top:0.75rem; font-size:1rem; }
+#error { margin-top:0.5rem; color:#b91c1c; font-size:0.9rem; }
+.muted { color:#6b7280; font-size:0.85rem; margin-top:0.5rem; }
+</style>
+</head>
+<body>
+<main class="card">
+<h1>Dog's Age Calculator</h1>
+
+
+<form id="calcForm" aria-describedby="hint">
+<label for="humanAge">Enter human age (years)</label>
+<input id="humanAge" name="humanAge" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g., 5" required />
+
+
+<div class="controls">
+<button type="submit">Calculate</button>
+<button type="button" id="resetBtn">Reset</button>
+</div>
+
+
+<p id="result" role="status" aria-live="polite"></p>
+<p id="error" aria-live="assertive"></p>
+<p id="hint" class="muted">1 human year = 7 dog years. You can enter decimals (e.g., 2.5).</p>
+</form>
+
+
+
+<script>
+const form = document.getElementById('calcForm');
+const ageInput = document.getElementById('humanAge');
+const resultEl = document.getElementById('result');
+const errorEl = document.getElementById('error');
+const resetBtn = document.getElementById('resetBtn');
+
+
+function dogsAge(humanAge) {
+const n = Number(humanAge);
+if (!Number.isFinite(n) || n < 0) return null;
+return n * 7;
+}
+
+
+form.addEventListener('submit', (event) => {
+event.preventDefault();
+errorEl.textContent = '';
+resultEl.textContent = '';
+
+
+const raw = ageInput.value.trim();
+
+
+if (raw === '') {
+errorEl.textContent = 'Please enter an age.';
+ageInput.focus();
+return;
+}
+
+
+const dogYears = dogsAge(raw);
+if (dogYears === null) {
+errorEl.textContent = 'Please enter a valid non-negative number.';
+ageInput.focus();
+return;
+}
+
+
+const human = Number(raw);
+const humanDisplay = Number.isInteger(human) ? human : Number(human.toFixed(2));
+const dogDisplay = Number.isInteger(dogYears) ? dogYears : Number(dogYears.toFixed(2));
+
+
+
+resultEl.innerHTML = `${humanDisplay} human year${humanDisplay === 1 ? '' : 's'} = <strong>${dogDisplay}</strong> dog year${dogDisplay === 1 ? '' : 's'}.`;
+});
+
+
+resetBtn.addEventListener('click', () => {
+form.reset();
+resultEl.textContent = '';
+errorEl.textContent = '';
+ageInput.focus();
+});
+
+
+ageInput.focus();
+</script>
+</main>
+</body>
+</html>
